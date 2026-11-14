@@ -125,6 +125,68 @@ function renderHoursEditor() {
   });
 }
 
+// ---------- Reordering (drag handle + earlier/later buttons) ----------
+let draggedId = null;
+
+function moveInList(list, id, newIndex) {
+  const from = list.findIndex(x => x.id === id);
+  if (from < 0 || newIndex < 0 || newIndex >= list.length || from === newIndex) return;
+  const [item] = list.splice(from, 1);
+  list.splice(newIndex, 0, item);
+}
+
+function wireReorder(wrap, itemSelector, idKey, getList, rerender) {
+  wrap.querySelectorAll(itemSelector).forEach(el => {
+    const id = el.dataset[idKey];
+    const move = (delta) => {
+      const list = getList();
+      moveInList(list, id, list.findIndex(x => x.id === id) + delta);
+      rerender();
+    };
+    el.querySelector('[data-move="up"]').addEventListener('click', () => move(-1));
+    el.querySelector('[data-move="down"]').addEventListener('click', () => move(1));
+
+    const handle = el.querySelector('.drag-handle');
+    handle.addEventListener('dragstart', (e) => {
+      draggedId = id;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', id);
+      e.dataTransfer.setDragImage(el, 24, 24);
+      el.classList.add('is-dragging');
+    });
+    handle.addEventListener('dragend', () => {
+      draggedId = null;
+      el.classList.remove('is-dragging');
+      wrap.querySelectorAll('.drop-target').forEach(n => n.classList.remove('drop-target'));
+    });
+    el.addEventListener('dragover', (e) => {
+      if (!draggedId || draggedId === id) return;
+      e.preventDefault();
+      el.classList.add('drop-target');
+    });
+    el.addEventListener('dragleave', () => el.classList.remove('drop-target'));
+    el.addEventListener('drop', (e) => {
+      if (!draggedId || draggedId === id) return;
+      e.preventDefault();
+      const list = getList();
+      moveInList(list, draggedId, list.findIndex(x => x.id === id));
+      draggedId = null;
+      rerender();
+    });
+  });
+}
+
+function reorderBarHtml(index, total) {
+  return `
+    <div class="reorder-bar">
+      <span class="drag-handle" draggable="true" title="Zum Verschieben ziehen">⋮⋮ Position ${index + 1}</span>
+      <span class="reorder-btns">
+        <button type="button" class="reorder-btn" data-move="up" ${index === 0 ? 'disabled' : ''}>← Früher</button>
+        <button type="button" class="reorder-btn" data-move="down" ${index === total - 1 ? 'disabled' : ''}>Später →</button>
+      </span>
+    </div>`;
+}
+
 // ---------- Treatments ----------
 function findCategory(catId) {
   return content.categories.find(c => c.id === catId);
@@ -135,8 +197,9 @@ function renderTreatmentsEditor(catId) {
   if (!wrap) return;
   const cat = findCategory(catId);
 
-  wrap.innerHTML = cat.treatments.map(t => `
+  wrap.innerHTML = cat.treatments.map((t, i) => `
     <div class="treatment-editor-card" data-treatment-id="${t.id}">
+      ${reorderBarHtml(i, cat.treatments.length)}
       <div class="admin-form-row">
         <label>Name</label>
         <input type="text" data-field="name" value="${escapeAttr(t.name)}">
@@ -195,6 +258,8 @@ function renderTreatmentsEditor(catId) {
       renderTreatmentsEditor(catId);
     });
   });
+
+  wireReorder(wrap, '.treatment-editor-card', 'treatmentId', () => cat.treatments, () => renderTreatmentsEditor(catId));
 }
 
 function addTreatment(catId) {
@@ -217,10 +282,15 @@ function renderZonesEditor() {
   if (!wrap) return;
   const cat = findCategory('laser');
 
-  wrap.innerHTML = cat.zones.map(z => `
+  wrap.innerHTML = cat.zones.map((z, i) => `
     <div class="zone-editor-row" data-zone-id="${z.id}">
+      <span class="drag-handle" draggable="true" title="Zum Verschieben ziehen">⋮⋮</span>
       <input type="text" data-zfield="name" value="${escapeAttr(z.name)}" placeholder="Zone">
       <input type="number" min="0" step="1" data-zfield="price" value="${escapeAttr(z.price)}" placeholder="CHF">
+      <span class="reorder-btns">
+        <button type="button" class="reorder-btn" data-move="up" aria-label="Weiter nach oben" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="reorder-btn" data-move="down" aria-label="Weiter nach unten" ${i === cat.zones.length - 1 ? 'disabled' : ''}>↓</button>
+      </span>
       <button type="button" class="admin-delete-btn" data-delete-zone="${z.id}" aria-label="Zone löschen">✕</button>
     </div>
   `).join('');
@@ -242,6 +312,8 @@ function renderZonesEditor() {
       renderZonesEditor();
     });
   });
+
+  wireReorder(wrap, '.zone-editor-row', 'zoneId', () => cat.zones, renderZonesEditor);
 }
 
 function addZone() {

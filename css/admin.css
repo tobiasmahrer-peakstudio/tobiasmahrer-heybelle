@@ -260,7 +260,7 @@
 .zones-editor { margin-bottom: 14px; }
 .zone-editor-row {
   display: grid;
-  grid-template-columns: 1fr 120px 40px;
+  grid-template-columns: 24px 1fr 120px 76px 40px;
   gap: 10px;
   align-items: center;
   margin-bottom: 10px;
@@ -275,8 +275,46 @@
 }
 .zone-editor-row .admin-delete-btn { text-align: center; }
 
+/* ---------- Reordering ---------- */
+.reorder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--color-border);
+}
+.drag-handle {
+  cursor: grab;
+  user-select: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-text-soft);
+}
+.drag-handle:active { cursor: grabbing; }
+.reorder-btns { display: flex; gap: 6px; }
+.reorder-btn {
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.reorder-btn:hover:not(:disabled) { border-color: var(--color-primary); }
+.reorder-btn:disabled { opacity: 0.35; cursor: default; }
+.zone-editor-row .reorder-btn { padding: 8px 0; width: 32px; }
+.is-dragging { opacity: 0.45; }
+.drop-target { outline: 2px dashed var(--color-accent); outline-offset: 3px; }
+
 @media (max-width: 720px) {
   .treatments-editor { grid-template-columns: 1fr; }
+  .zone-editor-row { grid-template-columns: 20px 1fr 84px 70px 32px; gap: 6px; }
   .admin-form-grid { grid-template-columns: 1fr; }
   .admin-header { padding: 14px 18px; }
   .admin-main { padding: 24px 16px 60px; }

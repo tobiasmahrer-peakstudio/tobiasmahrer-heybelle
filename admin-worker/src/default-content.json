@@ -134,6 +134,30 @@
       ]
     },
     {
+      "id": "freckles",
+      "label": "Fake Freckles",
+      "treatments": [
+        {
+          "id": "t-mvy8kca9b0ek",
+          "name": "Fake Freckles",
+          "desc": "Bei der Freckles Behandlung werden feine Farbpigmente in die Haut eingearbeitet, um natürlich aussehende Sommersprossen zu kreieren. Form, Farbe und Platzierung werden individuell auf dein Gesicht abgestimmt.\n\nDie Haltbarkeit beträgt ca. 9–24 Monate. Mit der Zeit verblassen die Sommersprossen allmählich. \nFür einen natürlichen, sonnengeküssten Look das ganze Jahr über!\nEin Touch up nach ca. 2 Wochen ist im Preis inbegriffen.",
+          "duration": "60 Min.*",
+          "price": 249,
+          "salePrice": null,
+          "topSeller": false
+        },
+        {
+          "id": "t-mvy8su526vp3",
+          "name": "Fake Freckles freshup ( bis zu 24 Monate )",
+          "desc": "Auffrischung deiner bestehenden Fake Freckles, um verblasste Sommersprossen wieder zu intensivieren und den natürlichen, sonnengeküssten Look zu erhalten.",
+          "duration": "60 Min. ",
+          "price": 149,
+          "salePrice": null,
+          "topSeller": false
+        }
+      ]
+    },
+    {
       "id": "brows",
       "label": "Augenbrauen & Wimpern",
       "treatments": [

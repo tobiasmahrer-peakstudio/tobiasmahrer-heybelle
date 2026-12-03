@@ -325,7 +325,7 @@ function addZone() {
 // ---------- Render everything ----------
 function renderAll() {
   renderHoursEditor();
-  ['gesicht', 'brows', 'headspa', 'laser', 'dental'].forEach(renderTreatmentsEditor);
+  ['gesicht', 'freckles', 'brows', 'headspa', 'laser', 'dental'].forEach(renderTreatmentsEditor);
   renderZonesEditor();
 }
 

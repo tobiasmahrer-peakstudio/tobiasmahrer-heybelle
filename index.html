@@ -105,6 +105,7 @@
 
       <div class="tabs reveal" role="tablist" aria-label="Leistungskategorien">
         <button class="tab-btn active" role="tab" aria-selected="true" data-tab="gesicht">Gesicht</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="freckles">Fake Freckles</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="brows">Augenbrauen &amp; Wimpern</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="headspa">Japanese Head Spa</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="laser">Haarentfernung</button>
@@ -114,6 +115,12 @@
       <!-- Gesicht -->
       <div class="tab-panel active" id="gesicht" role="tabpanel">
         <div class="price-grid" data-category="gesicht"></div>
+        <p class="tab-footnote">*Die angegebene Zeit beinhaltet ein kurzes Erstgespräch zur individuellen Beratung.</p>
+      </div>
+
+      <!-- Fake Freckles -->
+      <div class="tab-panel" id="freckles" role="tabpanel" hidden>
+        <div class="price-grid" data-category="freckles"></div>
         <p class="tab-footnote">*Die angegebene Zeit beinhaltet ein kurzes Erstgespräch zur individuellen Beratung.</p>
       </div>
 
@@ -375,6 +382,7 @@
           <label for="service">Interesse</label>
           <select id="service" name="service">
             <option value="Gesichtsbehandlung">Gesichtsbehandlung</option>
+            <option value="Fake Freckles">Fake Freckles</option>
             <option value="Augenbrauen & Wimpern">Augenbrauen &amp; Wimpern</option>
             <option value="Japanese Head Spa">Japanese Head Spa</option>
             <option value="Haarentfernung">Haarentfernung</option>

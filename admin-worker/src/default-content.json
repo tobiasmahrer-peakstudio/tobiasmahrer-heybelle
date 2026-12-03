@@ -154,6 +154,15 @@
           "price": 149,
           "salePrice": null,
           "topSeller": false
+        },
+        {
+          "id": "t-mwpgu8mef92g",
+          "name": "Beauty Spot",
+          "desc": "Mit einer feinen, semi-permanenten Pigmentierung setzen wir ein natürlich wirkendes Schönheitsmal, das deine Gesichtszüge dezent unterstreicht und deinem Look eine individuelle, elegante Note verleiht.\n\nOb über der Lippe oder auf der Wange – dein Beauty Spot wird ganz nach deinen Wünschen platziert und gestaltet.",
+          "duration": "15 Min.",
+          "price": 79,
+          "salePrice": null,
+          "topSeller": false
         }
       ]
     },

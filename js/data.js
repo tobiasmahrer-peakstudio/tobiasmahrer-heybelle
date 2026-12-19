@@ -9,7 +9,7 @@
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API_BASE = IS_LOCAL ? 'http://localhost:8787' : 'https://api.heybelle.ch';
 // Public identifier; the matching secret lives only in the Worker. The local value is Cloudflare's always-pass test key.
-const TURNSTILE_SITEKEY = IS_LOCAL ? '1x00000000000000000000AA' : 'TURNSTILE_SITEKEY_PLACEHOLDER';
+const TURNSTILE_SITEKEY = IS_LOCAL ? '1x00000000000000000000AA' : '0x4AAAAAAG3Q_huQolB_JG7f';
 const ADMIN_SESSION_KEY = 'heybelle_admin_pw';
 const CONTENT_CACHE_KEY = 'heybelle_content_cache';
 

@@ -7,6 +7,7 @@ Statische Website (Cloudflare Pages, Auto-Deploy bei Push auf `main`) plus ein k
 - `_headers`: Security-Header und CSP der Website (Cloudflare Pages)
 - `admin-worker/src/index.js`: API (`/api/content`, `/api/contact`, `/api/login`), `wrangler.toml`: Konfiguration
 - `admin-worker/src/default-content.json`: Startinhalt, falls im KV nichts liegt (Kaltstart-Kopie, nicht die Live-Daten)
+- Die API läuft nur über `api.heybelle.ch` (Custom Domain des Workers). Die workers.dev-Adresse und Preview-URLs des Workers sind abgeschaltet, weil sie ausserhalb der Zonen-Regeln (WAF, Under-Attack) lägen.
 - Live-Inhalte (Preise, Zeiten) liegen im Worker-KV und werden im Backoffice bearbeitet, nicht im Repo.
 
 ## Secrets (nur Namen, Werte nie in Chat, Repo oder Logs)
@@ -20,6 +21,8 @@ Der Site Key von Turnstile ist öffentlich und steht in `js/data.js`. Lokal: `ad
 - Formular: Turnstile serverseitig geprüft (fehlt das Secret, wird blockiert), Honeypot, Eingabeprüfung, 3 Anfragen/Minute pro IP, Obergrenze `DAILY_MAIL_CAP` Mails pro Tag. Die Mail geht immer nur an das Studio, nie an Adressen aus dem Formular.
 - API: Origin-Allowlist statt `*`, Methoden-/Typ-/Grössenprüfung, Rate-Limits pro Route, Passwortvergleich zeitkonstant, Inhalte werden vor dem Speichern strikt validiert.
 - Backups: Beim Speichern bleibt die vorherige Version als `content:prev` und je Tag ein Schnappschuss `content:snap:JJJJ-MM-TT` (30 Tage) im KV.
+- Zone: SSL Full (strict), Always Use HTTPS, TLS ab 1.2, HSTS 6 Monate (ohne Subdomains/Preload), DNSSEC aktiv (DS-Eintrag muss beim Registrar stehen). Eine WAF-Rate-Limit-Regel auf `api.heybelle.ch` (Free-Plan erlaubt nur 1 Regel, 10-Sekunden-Fenster). Bot Fight Mode ist bewusst aus (könnte API-Abrufe der Besucher stören; das Formular schützt Turnstile).
+- Mail-DNS (SPF, DKIM, Microsoft 365) nicht anfassen, Mail läuft über Microsoft 365, das Formular über Resend.
 - Kosten: Die Zone heybelle.ch ist auf dem Free-Plan. Ob der Cloudflare-Account Workers Paid hat, ist **nicht geprüft** (Dashboard, Workers & Pages, Plans). Auf Free führen erreichte Limits zu Fehlern statt Kosten, auf Paid gibt es kein hartes Ausgabenlimit. Vor jeder neuen Funktion klären: Was kostet ein Aufruf, was passiert bei 1 Million?
 - Bekannte Grenze: Fällt die API aus oder wird sie überlastet, zeigt die Seite die zuletzt im Browser gespeicherte Preisliste, neue Besucher sehen dann keine Preise.
 

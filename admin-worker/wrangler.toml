@@ -5,7 +5,8 @@ compatibility_date = "2026-01-01"
 # Public entry point. The workers.dev address is switched off in a second step
 # (workers_dev = false) once the website talks to api.heybelle.ch, because
 # workers.dev sits outside the zone's WAF and "Under Attack" mode.
-workers_dev = true
+workers_dev = false
+preview_urls = false
 routes = [{ pattern = "api.heybelle.ch", custom_domain = true }]
 
 # Not secret. Secrets (names only): ADMIN_PASSWORD, RESEND_API_KEY, TURNSTILE_SECRET_KEY

@@ -212,8 +212,13 @@ function renderHoursTable() {
   const body = document.getElementById('hours-table-body');
   if (!body) return;
   const order = [1, 2, 3, 4, 5, 6, 0];
+  if (!siteContent.hours || !Object.keys(siteContent.hours).length) {
+    // API unreachable and nothing cached: no crash, just a pointer to the phone number
+    body.innerHTML = '<tr><td colspan="2">Zurzeit nicht ladbar – bitte telefonisch erfragen.</td></tr>';
+    return;
+  }
   body.innerHTML = order.map(day => {
-    const h = siteContent.hours[day];
+    const h = siteContent.hours[day] || { closed: true };
     const label = h.closed ? 'Geschlossen' : `${h.open}–${h.close}`;
     return `<tr data-day="${day}"><th>${DAY_NAMES[day]}</th><td>${label}</td></tr>`;
   }).join('');

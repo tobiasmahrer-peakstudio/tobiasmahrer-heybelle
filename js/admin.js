@@ -30,14 +30,17 @@ loginForm.addEventListener('submit', async (e) => {
   const entered = document.getElementById('login-password').value;
   const submitBtn = loginForm.querySelector('button[type=submit]');
   submitBtn.disabled = true;
-  const ok = await checkAdminLogin(entered).catch(() => false);
+  const status = await checkAdminLogin(entered).catch(() => 0);
   submitBtn.disabled = false;
 
-  if (ok) {
+  if (status === 200) {
     setAdminPassword(entered);
     loginError.hidden = true;
     showDashboard();
   } else {
+    loginError.textContent = status === 401 ? 'Falsches Passwort.'
+      : status === 429 ? 'Zu viele Versuche. Bitte warte eine Minute.'
+      : 'Anmeldung gerade nicht möglich. Bitte später nochmals versuchen.';
     loginError.hidden = false;
   }
 });
@@ -46,7 +49,13 @@ document.getElementById('btn-logout').addEventListener('click', backToLogin);
 
 // ---------- Dashboard ----------
 async function initDashboard() {
-  content = await loadContent();
+  try {
+    content = await loadContent({ fresh: true });
+  } catch (err) {
+    if (String(err.message).includes('401')) { backToLogin(); return; }
+    showNote(document.getElementById('save-note'), 'Inhalte konnten nicht geladen werden. Bitte Seite neu laden.', true);
+    return;
+  }
   renderAll();
 
   if (dashboardInitialized) return;
@@ -84,7 +93,7 @@ async function saveNow() {
 }
 
 function escapeAttr(str) {
-  return String(str == null ? '' : str).replace(/"/g, '&quot;');
+  return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 // ---------- Opening hours ----------
@@ -381,7 +390,12 @@ function wireStaticControls() {
 
   document.getElementById('btn-reset').addEventListener('click', async () => {
     if (!confirm('Wirklich alle unveröffentlichten Änderungen verwerfen und den zuletzt gespeicherten Stand neu laden?')) return;
-    content = await loadContent();
+    try {
+      content = await loadContent({ fresh: true });
+    } catch {
+      showNote(document.getElementById('save-note'), 'Neu laden fehlgeschlagen. Bitte später nochmals versuchen.', true);
+      return;
+    }
     renderAll();
     showNote(document.getElementById('save-note'), 'Zurückgesetzt', false);
   });

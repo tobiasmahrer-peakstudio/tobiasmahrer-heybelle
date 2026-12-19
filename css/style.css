@@ -852,7 +852,7 @@ em { font-style: italic; color: var(--color-accent); }
   overflow: hidden;
   border: 1px solid var(--color-border);
 }
-.map-embed iframe { display: block; }
+.map-embed iframe { display: block; border: 0; }
 
 .contact-form {
   background: var(--color-surface);
@@ -1054,3 +1054,13 @@ em { font-style: italic; color: var(--color-accent); }
   display: inline-block;
   vertical-align: middle;
 }
+
+/* ---------- Contact form: bot protection ---------- */
+.form-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.turnstile-box { margin: 4px 0 16px; min-height: 65px; }

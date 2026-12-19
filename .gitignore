@@ -4,3 +4,9 @@ node_modules/
 .wrangler/
 admin-worker/node_modules/
 admin-worker/.wrangler/
+
+# local secrets and exports
+.dev.vars
+.env
+.env.*
+*.log

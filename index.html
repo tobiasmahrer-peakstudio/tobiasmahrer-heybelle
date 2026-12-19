@@ -360,7 +360,7 @@
           <iframe
             title="Standort heybelle Bern"
             src="https://www.google.com/maps?q=Wangenstrasse+41a,+3018+Bern&output=embed"
-            width="100%" height="260" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+            width="100%" height="260" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
           </iframe>
         </div>
       </div>
@@ -386,6 +386,7 @@
             <option value="Augenbrauen & Wimpern">Augenbrauen &amp; Wimpern</option>
             <option value="Japanese Head Spa">Japanese Head Spa</option>
             <option value="Haarentfernung">Haarentfernung</option>
+            <option value="Dental">Dental</option>
             <option value="Gutschein">Gutschein</option>
             <option value="Sonstiges">Sonstiges</option>
           </select>
@@ -394,6 +395,11 @@
           <label for="message">Nachricht</label>
           <textarea id="message" name="message" rows="4" required></textarea>
         </div>
+        <div class="form-hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div id="turnstile-box" class="turnstile-box"></div>
         <button type="submit" class="btn btn-primary btn-full">Anfrage senden</button>
         <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
       </form>

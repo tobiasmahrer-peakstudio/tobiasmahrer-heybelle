@@ -56,44 +56,102 @@ const revealObserver = new IntersectionObserver((entries) => {
 
 revealEls.forEach(el => revealObserver.observe(el));
 
+// ---------- Footer year ----------
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+
 // ---------- Contact form ----------
 const contactForm = document.getElementById('contact-form');
 const formNote = document.getElementById('form-note');
 
-contactForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
+// Cloudflare Turnstile is loaded only when the form is about to be seen, so visitors
+// who never reach the form never contact Cloudflare for it.
+let turnstileWidgetId = null;
 
-  const name = contactForm.name.value.trim();
-  const email = contactForm.email.value.trim();
-  const service = contactForm.service.value;
-  const message = contactForm.message.value.trim();
-  const phone = contactForm.phone.value.trim();
+function renderTurnstile() {
+  const box = document.getElementById('turnstile-box');
+  if (!box || !window.turnstile || turnstileWidgetId !== null) return;
+  turnstileWidgetId = window.turnstile.render(box, {
+    sitekey: TURNSTILE_SITEKEY,
+    action: 'contact',
+    language: 'de',
+    theme: 'light',
+    'error-callback': () => {
+      formNote.style.color = '#c0392b';
+      formNote.textContent = 'Die Sicherheitsprüfung konnte nicht geladen werden (z. B. wegen eines Werbeblockers). Schreib uns gerne direkt per WhatsApp oder Telefon.';
+    },
+  });
+}
+window.onTurnstileLoad = renderTurnstile;
 
-  const submitBtn = contactForm.querySelector('button[type=submit]');
-  submitBtn.disabled = true;
-  formNote.style.color = '';
-  formNote.textContent = 'Wird gesendet …';
+function loadTurnstile() {
+  if (document.getElementById('turnstile-script')) return;
+  const s = document.createElement('script');
+  s.id = 'turnstile-script';
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+  s.async = true;
+  s.defer = true;
+  document.head.appendChild(s);
+}
 
-  try {
-    const res = await fetch(`${API_BASE}/api/contact`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, phone, service, message }),
-    });
-    if (!res.ok) throw new Error('Versand fehlgeschlagen');
+function initContactForm() {
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-    formNote.textContent = 'Danke für deine Anfrage! Wir melden uns so schnell wie möglich bei dir.';
-    contactForm.reset();
-  } catch {
+    const name = contactForm.name.value.trim();
+    const email = contactForm.email.value.trim();
+    const service = contactForm.service.value;
+    const message = contactForm.message.value.trim();
+    const phone = contactForm.phone.value.trim();
+    const website = contactForm.website.value;
+    const turnstileToken = window.turnstile && turnstileWidgetId !== null ? window.turnstile.getResponse(turnstileWidgetId) : '';
+
     formNote.style.color = '#c0392b';
-    formNote.textContent = 'Da ist etwas schiefgelaufen. Schreib uns gerne direkt per WhatsApp oder Telefon.';
+    if (!turnstileToken) {
+      formNote.textContent = 'Bitte schliesse die Sicherheitsprüfung ab.';
+      return;
+    }
+
+    const submitBtn = contactForm.querySelector('button[type=submit]');
+    submitBtn.disabled = true;
+    formNote.style.color = '';
+    formNote.textContent = 'Wird gesendet …';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone, service, message, website, turnstileToken }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(typeof body.error === 'string' ? body.error : '');
+      }
+
+      formNote.textContent = 'Danke für deine Anfrage! Wir melden uns so schnell wie möglich bei dir.';
+      contactForm.reset();
+    } catch (err) {
+      formNote.style.color = '#c0392b';
+      formNote.textContent = err.message || 'Da ist etwas schiefgelaufen. Schreib uns gerne direkt per WhatsApp oder Telefon.';
+    }
+
+    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+    submitBtn.disabled = false;
+  });
+
+  if ('IntersectionObserver' in window) {
+    const formWatcher = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) {
+        loadTurnstile();
+        formWatcher.disconnect();
+      }
+    }, { rootMargin: '400px' });
+    formWatcher.observe(contactForm);
+  } else {
+    loadTurnstile();
   }
-
-  submitBtn.disabled = false;
-});
-
-// ---------- Footer year ----------
-document.getElementById('year').textContent = new Date().getFullYear();
+}
+if (contactForm) initContactForm();
 
 // ---------- Content-driven rendering (services, prices, hours) ----------
 let siteContent = { hours: {}, categories: [] };
@@ -240,6 +298,7 @@ function updateOpenStatus() {
 }
 
 (async () => {
+  if (!contactForm) return; // legal pages share main.js but have no price lists
   siteContent = await loadContent();
   renderTreatments();
   renderHoursTable();

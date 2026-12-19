@@ -2,6 +2,39 @@ name = "heybelle-admin"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
 
+# Public entry point. The workers.dev address is switched off in a second step
+# (workers_dev = false) once the website talks to api.heybelle.ch, because
+# workers.dev sits outside the zone's WAF and "Under Attack" mode.
+workers_dev = true
+routes = [{ pattern = "api.heybelle.ch", custom_domain = true }]
+
+# Not secret. Secrets (names only): ADMIN_PASSWORD, RESEND_API_KEY, TURNSTILE_SECRET_KEY
+[vars]
+ALLOWED_ORIGINS = "https://heybelle.ch,https://www.heybelle.ch,https://tobiasmahrer-heybelle.pages.dev"
+TURNSTILE_HOSTNAMES = "heybelle.ch,www.heybelle.ch,tobiasmahrer-heybelle.pages.dev"
+DAILY_MAIL_CAP = "40"
+
 [[kv_namespaces]]
 binding = "HEYBELLE_CONTENT"
 id = "dc063ceb520340f685c88fcde50e24b2"
+
+# Approximate per-location counters (period must be 10 or 60 s).
+[[ratelimits]]
+name = "RL_CONTACT"
+namespace_id = "48210"
+simple = { limit = 3, period = 60 }
+
+[[ratelimits]]
+name = "RL_LOGIN"
+namespace_id = "48211"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "RL_WRITE"
+namespace_id = "48212"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "RL_READ"
+namespace_id = "48213"
+simple = { limit = 120, period = 60 }
